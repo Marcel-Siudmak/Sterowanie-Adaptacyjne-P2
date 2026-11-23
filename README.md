@@ -277,21 +277,24 @@ Wyniki zestaw w tabeli (wiersze: $\lambda$, kolumny: $T_s$, RMSE ustalony, RMSE 
 
 ---
 
-## 6. Wymagane wizualizacje
+## 6. Wymagane wizualizacje i tabele wyników
 
-Każdy rysunek zapisz jako plik PNG (min. 150 dpi) w katalogu `results/` z podaną nazwą. Osie muszą być opisane (wielkość i jednostka), z legendą.
+Każdy rysunek zapisz jako plik PNG (min. 150 dpi, w implementacji 200 dpi) w katalogu `results/` z podaną nazwą. Osie muszą być opisane (wielkość i jednostka), z legendą. Układ 6 wykresów odpowiada na jedno konkretne pytanie badawcze na rysunek, łącząc powiązane aspekty w panele:
 
 | Plik | Zawartość |
 |---|---|
-| `fig1_dane.png` | $u_k$, $y_k$ oraz $y_k - z_k$ (0°) |
-| `fig2_stac_zbieznosc.png` | $\hat{b}_{0..3,k}$ z liniami poziomymi $b_i^*$ (1A) |
-| `fig3_stac_blad.png` | $e_k$ (pojedynczy przebieg) oraz $\text{RMSE}_k$ (MC) z krzywą teoretyczną $2\sigma_z/\sqrt{k}$, skala log-log (1A, 1C) |
-| `fig4_stac_sigma_p0.png` | $\text{RMSE}_k$ dla $\sigma_z \in \{0.5, 2\}$ oraz dla $p_0 \in \{1, 10^3, 10^6\}$ (1C, 1D) |
-| `fig5_pobudzenie.png` | $\hat{b}_{i,k}$ oraz $\sum_i \hat{b}_{i,k}$ dla $u_k = 1$ (1E) |
-| `fig6_niestac_lambda1.png` | $\hat{b}_{i,k}$ i prawdziwe $b_{1,k}^*$ (czerwona linia ze skokiem) dla $\lambda = 1$ (2A) |
-| `fig7_niestac_lambdy.png` | $\hat{b}_{1,k}$ oraz $b_{1,k}^*$ dla wszystkich $\lambda$ ($\sigma_z = 0.5$ i $\sigma_z = 2$, osobne panele) (2B) |
-| `fig8_blad_lambdy.png` | $\text{RMSE}_k$ dla wszystkich $\lambda$ (MC), pionowa linia w $k_0$ (2B) |
-| `fig9_kompromis.png` | $T_s$ oraz RMSE ustalony w funkcji $\lambda$ wraz z krzywymi teoretycznymi (4.3, 4.4); ilustracja kompromisu (2C) |
+| `fig1_dane.png` | Dane z symulacji: $u_k$, $y_k$, $y_k - z_k$ oraz zakłócenie $z_k$ dla $\sigma_z = 0.5$ (0°) |
+| `fig2_stac_zbieznosc.png` | Zbieżność estymat $\hat{b}_{0..3,k}$ z poziomymi liniami $b_i^*$ oraz zbliżeniem na fazę przejściową (1A) |
+| `fig3_stac_blad_i_p0.png` | Dwa panele (skala log-log): $\text{RMSE}_k$ (MC) dla $\sigma_z \in \{0.5, 2\}$ z krzywymi teoretycznymi $2\sigma_z/(\sigma_u\sqrt{k})$ (1C) oraz wpływ inicjalizacji $p_0 \in \{1, 10^3, 10^6\}$ (1D) |
+| `fig4_pobudzenie.png` | Brak pobudzenia trwałego ($u_k = 1$): trajektorie $\hat{b}_{i,k}$ oraz suma $\sum_i \hat{b}_{i,k} \to 14$ wraz z porównaniem $\text{RMSE}_k$ MC (1E) |
+| `fig5_niestac_lambdy.png` | Śledzenie skoku $b_1^*$ ($9 \to 5$ w $k_0 = 500$) dla reprezentatywnych $\lambda \in \{0.90, 0.95, 0.98, 0.99, 1.0\}$ na dwóch panelach ($\sigma_z = 0.5$ i $\sigma_z = 2$), obejmujące również brak zapominania $\lambda = 1$ (2A, 2B) |
+| `fig6_kompromis.png` | Kompromis $T_s(\lambda)$ oraz $\text{RMSE}_{\text{ust}}(\lambda)$ względem krzywych teoretycznych (4.3, 4.4) dla obu $\sigma_z$, z zaznaczeniem optimów 2D (2C, 2D) |
+
+Uzupełnieniem wykresów są trzy tabele CSV w katalogu `results/`:
+- `tabela_1b_ls.csv` — porównanie estymaty RLS dla $p_0 \in \{10^3, 10^6\}$ z klasyczną estymatą LS (`batch_ls`) i normą $\|\hat{\theta}_N - \hat{\theta}_{LS}\|_2$ (1B),
+- `tabela_2c_sigma_0.5.csv` oraz `tabela_2c_sigma_2.0.csv` — zestawienie miar liczbowych ($T_s$, RMSE ustalony, RMSE całkowity po skoku) z symulacji MC i teorii dla wszystkich 6 wartości $\lambda \in \{1.0, 0.90, 0.95, 0.98, 0.99, 0.999\}$ (2C, 2D).
+
+*Uwaga:* jako ewentualny 7. wykres uzupełniający w sprawozdaniu można dodatkowo wykreślić krzywą $\text{RMSE}_k(k)$ dla wszystkich $\lambda$ w etapie 2B (dane liczone są w `src/main.py` jako `mc_rmse_runs`).
 
 ---
 
@@ -323,7 +326,7 @@ Wynik uznaje się za poprawny, jeśli spełnione są wszystkie poniższe warunki
 │   ├── rls.py          # rls(u, y, lam, p0) -> theta_hat (N x 4), P_trace
 │   ├── metrics.py      # rmse_curve(), settling_time(), steady_rmse()
 │   └── main.py         # eksperymenty 1A-1E, 2A-2D; zapis rysunków i tabel
-├── results/            # fig1_*.png ... fig9_*.png, tabele (CSV)
+├── results/            # fig1_*.png ... fig6_*.png, tabele (CSV)
 └── report/             # sprawozdanie (PDF)
 ```
 
@@ -352,8 +355,8 @@ for k = 1..N:
 2. **Metoda**: kryterium LS, wyprowadzenie (lub opis) RLS bez i z zapominaniem, inicjalizacja, relacja z LS.
 3. **Analiza teoretyczna**: zależności 4.1–4.5, tabela 4.6.
 4. **Opis implementacji**: narzędzia, struktura kodu, parametry symulacji (tabela z sekcji 5.1).
-5. **Wyniki etapu 1°**: rysunki 1–5, wnioski dla 1A–1E.
-6. **Wyniki etapu 2°**: rysunki 6–9, tabela miar 2C (teoria vs. symulacja), wnioski dla 2A–2D.
+5. **Wyniki etapu 1°**: rysunki 1–4, tabela porównawcza z LS (1B), wnioski dla 1A–1E.
+6. **Wyniki etapu 2°**: rysunki 5–6, tabela miar 2C (teoria vs. symulacja), wnioski dla 2A–2D.
 7. **Wnioski końcowe**: porównanie symulacji z teorią, rekomendacja wyboru $\lambda$ dla obu poziomów zakłóceń, ograniczenia metody.
 8. **Dodatek**: kod źródłowy (lub odnośnik do repozytorium).
 
@@ -378,6 +381,6 @@ Wszystkie rysunki i tabele muszą być opisane w tekście i zawierać wniosek (n
   - Zaimplementowano funkcje `mse_curve`, `rmse_curve`, `settling_time` (czas dojścia $T_s$ do pasma $\pm 0.2$) oraz `steady_rmse` (błąd uśredniony na zadanym przedziale).
 - [x] **Eksperymenty 1A–1E, 2A–2D oraz wizualizacje (`src/main.py`, `results/`)**
   - Zaimplementowano kompletny skrypt uruchamiający wszystkie eksperymenty i badania Monte Carlo ($M = 100$) ze stałymi parametrami w słowniku `PARAMS`.
-  - Wygenerowano wszystkie 9 wymaganych wykresów (`fig1_dane.png` – `fig9_kompromis.png`, 150 dpi) oraz tabele wyników (`tabela_2c_sigma_0.5.csv`, `tabela_2c_sigma_2.0.csv`).
+  - Wygenerowano wszystkie 6 wymaganych wykresów (`fig1_dane.png` – `fig6_kompromis.png`, 200 dpi) oraz 3 tabele wyników (`tabela_1b_ls.csv`, `tabela_2c_sigma_0.5.csv`, `tabela_2c_sigma_2.0.csv`).
   - Potwierdzono spełnienie kryteriów akceptacji (zgodność z LS, monotoniczność kompromisu $T_s$ vs RMSE, optymalne $\lambda = 0.90$ dla $\sigma_z = 0.5$ oraz $\lambda = 0.95$ dla $\sigma_z = 2.0$).
 - [ ] **Sprawozdanie końcowe (`report/`)**
